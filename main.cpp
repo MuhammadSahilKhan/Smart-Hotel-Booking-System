@@ -529,6 +529,26 @@ public:
         return front;
     }
 
+    // Remove a specific customer from the waiting list
+    void removeCustomer(WaitingCustomer* previous, WaitingCustomer* customer)
+    {
+        if (previous == NULL)
+        {
+            dequeue();
+        }
+        else
+        {
+            previous->next = customer->next;
+
+            if (customer == rear)
+            {
+                rear = previous;
+            }
+        }
+
+        delete customer;
+    }
+
     // Display all customers in waiting list
     void displayWaitingList()
     {
@@ -562,9 +582,7 @@ private:
     BookingManagement bookingManagement;
     WaitingList waitingList;
 
-public:
-
-    
+public: 
     // Book a hotel room
     void bookRoom()
     {
@@ -679,25 +697,33 @@ public:
 
                 cout << "\nRoom " << roomNumber << " is now available!";
 
-                // Check waiting list
+                // Check the entire waiting list
+                WaitingCustomer* previous = NULL;
                 WaitingCustomer* customer = waitingList.getFront();
 
-                if (customer != NULL && customer->roomNumber == roomNumber)
+                while (customer != NULL)
                 {
-                    customer = waitingList.dequeue();
+                    if (customer->roomNumber == roomNumber)
+                    {
+                        // Book the available room
+                        bookingManagement.addBooking(
+                            customer->customerName,
+                            customer->phone,
+                            roomNumber
+                        );
 
-                    // Book the available room for waiting customer
-                    bookingManagement.addBooking(
-                        customer->customerName,
-                        customer->phone,
-                        roomNumber
-                    );
+                        // Remove customer from waiting list
+                        waitingList.removeCustomer(previous, customer);
 
-                    room->occupied = true;
+                        room->occupied = true;
 
-                    cout << "\nRoom automatically assigned to waiting customer!";
+                        cout << "\nRoom automatically assigned to waiting customer!";
 
-                    delete customer;
+                        break;
+                    }
+
+                    previous = customer;
+                    customer = customer->next;
                 }
             }
         }
