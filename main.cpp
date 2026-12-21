@@ -294,6 +294,41 @@ public:
 
         cout << "\nBooking not found!";
     }
+
+    // Cancel booking using Booking ID
+    int cancelBooking(int id)
+    {
+        Booking* current = head;
+        Booking* previous = NULL;
+
+        while (current != NULL)
+        {
+            if (current->bookingID == id)
+            {
+                int roomNumber = current->roomNumber;
+
+                if (previous == NULL)
+                {
+                    head = current->next;
+                }
+                else
+                {
+                    previous->next = current->next;
+                }
+
+                delete current;
+
+                cout << "\nBooking cancelled successfully!";
+                return roomNumber;
+            }
+
+            previous = current;
+            current = current->next;
+        }
+
+        cout << "\nBooking not found!";
+        return -1;
+    }
 };
 
 
@@ -342,6 +377,29 @@ public:
         bookingManagement.addBooking(name, phone, roomNumber);
     }
 
+    // Cancel a hotel booking
+    void cancelReservation()
+    {
+        int id;
+
+        cout << "\nEnter Booking ID to cancel: ";
+        cin >> id;
+
+        int roomNumber = bookingManagement.cancelBooking(id);
+
+        if (roomNumber != -1)
+        {
+            Room* room = roomManagement.getRoom(roomNumber);
+
+            if (room != NULL)
+            {
+                room->occupied = false;
+
+                cout << "\nRoom " << roomNumber << " is now available!";
+            }
+        }
+    }
+
     // Display main menu
     void displayMenu()
     {
@@ -355,6 +413,7 @@ public:
         cout << "\n4. Book a Room";
         cout << "\n5. Display All Bookings";
         cout << "\n6. Search Booking by ID";
+        cout << "\n7. Cancel Booking";
         cout << "\n0. Exit";
 
         cout << "\n====================================";
@@ -404,7 +463,10 @@ public:
                         bookingManagement.searchBooking(id);
                         break;
                     }
-                    
+                case 7:
+                    cancelReservation();
+                    break;
+                
                 case 0:
                     cout << "\nThank you for using the system!";
                     break;
