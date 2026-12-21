@@ -3,7 +3,7 @@
 #include <string>
 using namespace std;
 
-// Structure to store hotel room information
+// Structure to store room information
 struct Room
 {
     int roomNumber;
@@ -12,43 +12,178 @@ struct Room
     bool occupied;
 };
 
-// Structure to store customer booking information
-struct Booking
+// Class to manage hotel rooms using Dynamic Array
+class RoomManagement
 {
-    int bookingID;
-    string customerName;
-    string phone;
-    int roomNumber;
-    string status;
+private:
+    Room* rooms;
+    int capacity;
+    int count;
+
+    // Increase array capacity when it becomes full
+    void resize()
+    {
+        capacity = capacity * 2;
+
+        Room* newRooms = new Room[capacity];
+
+        for (int i = 0; i < count; i++)
+        {
+            newRooms[i] = rooms[i];
+        }
+
+        delete[] rooms;
+        rooms = newRooms;
+    }
+
+public:
+
+    // Constructor
+    RoomManagement()
+    {
+        capacity = 5;
+        count = 0;
+        rooms = new Room[capacity];
+    }
+
+    // Destructor
+    ~RoomManagement()
+    {
+        delete[] rooms;
+    }
+
+    // Search for a room by room number
+    bool searchRoom(int number)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (rooms[i].roomNumber == number)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Add a new hotel room
+    void addRoom()
+    {
+        Room newRoom;
+
+        cout << "\nEnter Room Number: ";
+        cin >> newRoom.roomNumber;
+
+        // Check duplicate room number
+        if (searchRoom(newRoom.roomNumber))
+        {
+            cout << "\nRoom already exists!";
+            return;
+        }
+
+        cout << "Enter Room Type: ";
+        cin >> newRoom.roomType;
+
+        cout << "Enter Room Price: ";
+        cin >> newRoom.price;
+
+        if (newRoom.price <= 0)
+        {
+            cout << "\nInvalid room price!";
+            return;
+        }
+
+        newRoom.occupied = false;
+
+        // Resize array if full
+        if (count == capacity)
+        {
+            resize();
+        }
+
+        rooms[count] = newRoom;
+        count++;
+
+        cout << "\nRoom added successfully!";
+    }
+
+    // Display all hotel rooms
+    void displayAllRooms()
+    {
+        if (count == 0)
+        {
+            cout << "\nNo rooms available!";
+            return;
+        }
+
+        cout << "\n========== ALL HOTEL ROOMS ==========\n";
+
+        for (int i = 0; i < count; i++)
+        {
+            cout << "\nRoom Number: " << rooms[i].roomNumber;
+            cout << "\nRoom Type: " << rooms[i].roomType;
+            cout << "\nPrice: " << rooms[i].price;
+
+            if (rooms[i].occupied)
+                cout << "\nStatus: Occupied";
+            else
+                cout << "\nStatus: Available";
+
+            cout << "\n--------------------------------";
+        }
+    }
+
+    // Display only available rooms
+    void displayAvailableRooms()
+    {
+        bool found = false;
+
+        cout << "\n========== AVAILABLE ROOMS ==========\n";
+
+        for (int i = 0; i < count; i++)
+        {
+            if (!rooms[i].occupied)
+            {
+                cout << "\nRoom Number: " << rooms[i].roomNumber;
+                cout << "\nRoom Type: " << rooms[i].roomType;
+                cout << "\nPrice: " << rooms[i].price;
+                cout << "\n--------------------------------";
+
+                found = true;
+            }
+        }
+
+        if (!found)
+        {
+            cout << "\nNo available rooms!";
+        }
+    }
 };
 
 // Main Hotel System class
 class HotelSystem
 {
+private:
+    RoomManagement roomManagement;
+
 public:
 
-    // Display the main menu
+    // Display main menu
     void displayMenu()
     {
-        cout << "\n====================================";
+        cout << "\n\n====================================";
         cout << "\n   SMART HOTEL BOOKING SYSTEM";
         cout << "\n====================================";
 
         cout << "\n1. Add Hotel Room";
         cout << "\n2. Display All Rooms";
         cout << "\n3. Display Available Rooms";
-        cout << "\n4. Book a Room";
-        cout << "\n5. Search Booking";
-        cout << "\n6. Cancel Reservation";
-        cout << "\n7. Customer Booking History";
-        cout << "\n8. Display Waiting List";
-        cout << "\n9. Save Data";
         cout << "\n0. Exit";
 
         cout << "\n====================================";
     }
 
-    // Run the hotel system
+    // Run hotel system
     void run()
     {
         int choice;
@@ -63,50 +198,24 @@ public:
             switch (choice)
             {
                 case 1:
-                    cout << "\nAdd Room feature will be implemented.";
+                    roomManagement.addRoom();
                     break;
 
                 case 2:
-                    cout << "\nDisplay All Rooms feature will be implemented.";
+                    roomManagement.displayAllRooms();
                     break;
 
                 case 3:
-                    cout << "\nAvailable Rooms feature will be implemented.";
-                    break;
-
-                case 4:
-                    cout << "\nRoom Booking feature will be implemented.";
-                    break;
-
-                case 5:
-                    cout << "\nSearch Booking feature will be implemented.";
-                    break;
-
-                case 6:
-                    cout << "\nCancel Reservation feature will be implemented.";
-                    break;
-
-                case 7:
-                    cout << "\nCustomer History feature will be implemented.";
-                    break;
-
-                case 8:
-                    cout << "\nWaiting List feature will be implemented.";
-                    break;
-
-                case 9:
-                    cout << "\nFile Handling feature will be implemented.";
+                    roomManagement.displayAvailableRooms();
                     break;
 
                 case 0:
-                    cout << "\nThank you for using our system!";
+                    cout << "\nThank you for using the system!";
                     break;
 
                 default:
-                    cout << "\nInvalid choice! Please try again.";
+                    cout << "\nInvalid choice!";
             }
-
-            cout << endl;
 
         } while (choice != 0);
     }
