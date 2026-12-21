@@ -19,6 +19,7 @@ struct Booking
     string customerName;
     string phone;
     int roomNumber;
+    bool active;
     Booking* next;
 };
 
@@ -317,6 +318,7 @@ public:
         newBooking->customerName = name;
         newBooking->phone = phone;
         newBooking->roomNumber = roomNumber;
+        newBooking->active = true;
         newBooking->next = NULL;
 
         if (head == NULL)
@@ -360,6 +362,11 @@ public:
             cout << "\nCustomer Name: " << current->customerName;
             cout << "\nPhone: " << current->phone;
             cout << "\nRoom Number: " << current->roomNumber;
+            if (current->active)
+                cout << "\nStatus: Active";
+            else
+                cout << "\nStatus: Cancelled";
+
             cout << "\n--------------------------------";
 
             current = current->next;
@@ -380,6 +387,10 @@ public:
                 cout << "\nCustomer Name: " << current->customerName;
                 cout << "\nPhone: " << current->phone;
                 cout << "\nRoom Number: " << current->roomNumber;
+                if (current->active)
+                    cout << "\nStatus: Active";
+                else
+                    cout << "\nStatus: Cancelled";
 
                 return;
             }
@@ -404,6 +415,11 @@ public:
                 cout << "\nCustomer Name: " << current->customerName;
                 cout << "\nPhone: " << current->phone;
                 cout << "\nRoom Number: " << current->roomNumber;
+                if (current->active)
+                    cout << "\nStatus: Active";
+                else
+                    cout << "\nStatus: Cancelled";
+
                 cout << "\n--------------------------";
 
                 found = true;
@@ -421,36 +437,25 @@ public:
     int cancelBooking(int id)
     {
         Booking* current = head;
-        Booking* previous = NULL;
 
         while (current != NULL)
         {
-            if (current->bookingID == id)
+            if (current->bookingID == id && current->active == true)
             {
-                int roomNumber = current->roomNumber;
-
-                if (previous == NULL)
-                {
-                    head = current->next;
-                }
-                else
-                {
-                    previous->next = current->next;
-                }
-
-                delete current;
+                current->active = false;
 
                 cout << "\nBooking cancelled successfully!";
-                return roomNumber;
+
+                return current->roomNumber;
             }
 
-            previous = current;
             current = current->next;
         }
 
         cout << "\nBooking not found!";
         return -1;
     }
+
 };
 
 class WaitingList
