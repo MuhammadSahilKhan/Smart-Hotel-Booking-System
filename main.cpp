@@ -270,6 +270,30 @@ public:
             current = current->next;
         }
     }
+
+    // Search booking using Booking ID
+    void searchBooking(int id)
+    {
+        Booking* current = head;
+
+        while (current != NULL)
+        {
+            if (current->bookingID == id)
+            {
+                cout << "\nBooking Found!";
+                cout << "\nBooking ID: " << current->bookingID;
+                cout << "\nCustomer Name: " << current->customerName;
+                cout << "\nPhone: " << current->phone;
+                cout << "\nRoom Number: " << current->roomNumber;
+
+                return;
+            }
+
+            current = current->next;
+        }
+
+        cout << "\nBooking not found!";
+    }
 };
 
 
@@ -330,6 +354,7 @@ public:
         cout << "\n3. Display Available Rooms";
         cout << "\n4. Book a Room";
         cout << "\n5. Display All Bookings";
+        cout << "\n6. Search Booking by ID";
         cout << "\n0. Exit";
 
         cout << "\n====================================";
@@ -369,6 +394,17 @@ public:
                     bookingManagement.displayBookings();
                     break;
 
+                case 6:
+                    {
+                        int id;
+
+                        cout << "\nEnter Booking ID: ";
+                        cin >> id;
+
+                        bookingManagement.searchBooking(id);
+                        break;
+                    }
+                    
                 case 0:
                     cout << "\nThank you for using the system!";
                     break;
