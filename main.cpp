@@ -12,6 +12,16 @@ struct Room
     bool occupied;
 };
 
+// Structure to store booking information
+struct Booking
+{
+    int bookingID;
+    string customerName;
+    string phone;
+    int roomNumber;
+    Booking* next;
+};
+
 // Class to manage hotel rooms using Dynamic Array
 class RoomManagement
 {
@@ -64,6 +74,20 @@ public:
         }
 
         return false;
+    }
+
+    // Get room information using room number
+    Room* getRoom(int number)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (rooms[i].roomNumber == number)
+            {
+                return &rooms[i];
+            }
+        }
+
+        return NULL;
     }
 
     // Add a new hotel room
@@ -160,13 +184,139 @@ public:
     }
 };
 
+// Class to manage bookings using Singly Linked List
+class BookingManagement
+{
+private:
+    Booking* head;
+    int nextBookingID;
+
+public:
+
+    // Constructor
+    BookingManagement()
+    {
+        head = NULL;
+        nextBookingID = 1001;
+    }
+
+    // Destructor
+    ~BookingManagement()
+    {
+        Booking* current = head;
+
+        while (current != NULL)
+        {
+            Booking* temp = current;
+            current = current->next;
+            delete temp;
+        }
+    }
+
+    // Add a new booking
+    void addBooking(string name, string phone, int roomNumber)
+    {
+        Booking* newBooking = new Booking;
+
+        newBooking->bookingID = nextBookingID;
+        newBooking->customerName = name;
+        newBooking->phone = phone;
+        newBooking->roomNumber = roomNumber;
+        newBooking->next = NULL;
+
+        if (head == NULL)
+        {
+            head = newBooking;
+        }
+        else
+        {
+            Booking* current = head;
+
+            while (current->next != NULL)
+            {
+                current = current->next;
+            }
+
+            current->next = newBooking;
+        }
+
+        cout << "\nBooking successful!";
+        cout << "\nYour Booking ID is: " << nextBookingID;
+
+        nextBookingID++;
+    }
+
+    // Display all bookings
+    void displayBookings()
+    {
+        if (head == NULL)
+        {
+            cout << "\nNo bookings found!";
+            return;
+        }
+
+        Booking* current = head;
+
+        cout << "\n========== ALL BOOKINGS ==========\n";
+
+        while (current != NULL)
+        {
+            cout << "\nBooking ID: " << current->bookingID;
+            cout << "\nCustomer Name: " << current->customerName;
+            cout << "\nPhone: " << current->phone;
+            cout << "\nRoom Number: " << current->roomNumber;
+            cout << "\n--------------------------------";
+
+            current = current->next;
+        }
+    }
+};
+
+
 // Main Hotel System class
 class HotelSystem
 {
 private:
     RoomManagement roomManagement;
+    BookingManagement bookingManagement;
 
 public:
+
+    // Book a hotel room
+    void bookRoom()
+    {
+        string name, phone;
+        int roomNumber;
+
+        cout << "\nEnter Customer Name: ";
+        cin >> name;
+
+        cout << "Enter Phone Number: ";
+        cin >> phone;
+
+        cout << "Enter Room Number: ";
+        cin >> roomNumber;
+
+        // Get room information
+        Room* room = roomManagement.getRoom(roomNumber);
+
+        if (room == NULL)
+        {
+            cout << "\nRoom does not exist!";
+            return;
+        }
+
+        // Check room availability
+        if (room->occupied)
+        {
+            cout << "\nRoom is already occupied!";
+            return;
+        }
+
+        room->occupied = true;
+
+        bookingManagement.addBooking(name, phone, roomNumber);
+    }
 
     // Display main menu
     void displayMenu()
@@ -178,6 +328,8 @@ public:
         cout << "\n1. Add Hotel Room";
         cout << "\n2. Display All Rooms";
         cout << "\n3. Display Available Rooms";
+        cout << "\n4. Book a Room";
+        cout << "\n5. Display All Bookings";
         cout << "\n0. Exit";
 
         cout << "\n====================================";
@@ -207,6 +359,14 @@ public:
 
                 case 3:
                     roomManagement.displayAvailableRooms();
+                    break;
+
+                case 4:
+                    bookRoom();
+                    break;
+
+                case 5:
+                    bookingManagement.displayBookings();
                     break;
 
                 case 0:
