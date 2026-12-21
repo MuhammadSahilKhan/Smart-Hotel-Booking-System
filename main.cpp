@@ -190,6 +190,93 @@ public:
             cout << "\nNo available rooms!";
         }
     }
+
+    // Update room details
+    void updateRoom()
+    {
+        int number;
+
+        cout << "\nEnter Room Number to Update: ";
+        cin >> number;
+
+        Room* room = getRoom(number);
+
+        if (room == NULL)
+        {
+            cout << "\nRoom not found!";
+            return;
+        }
+
+        if (room->occupied)
+        {
+            cout << "\nCannot update an occupied room!";
+            return;
+        }
+
+        string newType;
+        double newPrice;
+
+        cout << "Enter New Room Type: ";
+        cin >> newType;
+
+        cout << "Enter New Room Price: ";
+        cin >> newPrice;
+
+        if (newPrice <= 0)
+        {
+            cout << "\nInvalid price!";
+            return;
+        }
+
+        room->roomType = newType;
+        room->price = newPrice;
+
+        cout << "\nRoom details updated successfully!";
+    }
+
+    // Delete a hotel room
+    void deleteRoom()
+    {
+        int number;
+
+        cout << "\nEnter Room Number to Delete: ";
+        cin >> number;
+
+        int index = -1;
+
+        // Find room index
+        for (int i = 0; i < count; i++)
+        {
+            if (rooms[i].roomNumber == number)
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index == -1)
+        {
+            cout << "\nRoom not found!";
+            return;
+        }
+
+        if (rooms[index].occupied)
+        {
+            cout << "\nCannot delete an occupied room!";
+            return;
+        }
+
+        // Shift remaining rooms to the left
+        for (int i = index; i < count - 1; i++)
+        {
+            rooms[i] = rooms[i + 1];
+        }
+
+        count--;
+
+        cout << "\nRoom deleted successfully!";
+    }
+
 };
 
 // Class to manage bookings using Singly Linked List
@@ -595,6 +682,8 @@ public:
         cout << "\n7. Cancel Booking";
         cout << "\n8. Display Waiting List";
         cout << "\n9. Customer Booking History";
+        cout << "\n10. Update Room Details";
+        cout << "\n11. Delete Hotel Room";
         cout << "\n0. Exit";
 
         cout << "\n====================================";
@@ -644,9 +733,11 @@ public:
                         bookingManagement.searchBooking(id);
                         break;
                     }
+                    
                 case 7:
                     cancelReservation();
                     break;
+
                 case 8:
                     waitingList.displayWaitingList();
                     break;
@@ -654,6 +745,15 @@ public:
                 case 9:
                     customerHistory();
                     break;
+
+                    case 10:
+                        roomManagement.updateRoom();
+                        break;
+
+                case 11:
+                    roomManagement.deleteRoom();
+                    break;
+                    
                 case 0:
                     cout << "\nThank you for using the system!";
                     break;
