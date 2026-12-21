@@ -295,18 +295,25 @@ private:
     Booking* head;
     int nextBookingID;
 
-    static const int TABLE_SIZE = 100;
-    HashNode* hashTable[TABLE_SIZE];
+    int tableSize;
+    int bookingCount;
+    HashNode** hashTable;
 
     // Hash function to calculate index
     int hashFunction(int id)
     {
-        return id % TABLE_SIZE;
+        return id % tableSize;
     }
 
     // Insert booking into Hash Table
     void insertHash(Booking* booking)
     {
+        // Check load factor before insertion
+        if ((double)(bookingCount + 1) / tableSize > 0.75)
+        {
+            resizeHashTable();
+        }
+
         int index = hashFunction(booking->bookingID);
 
         HashNode* newNode = new HashNode;
@@ -316,6 +323,8 @@ private:
 
         newNode->next = hashTable[index];
         hashTable[index] = newNode;
+
+        bookingCount++;
     }
 
     // Search booking in Hash Table
@@ -338,6 +347,39 @@ private:
         return NULL;
     }
 
+    void resizeHashTable()
+    {
+        int oldSize = tableSize;
+        HashNode** oldTable = hashTable;
+
+        tableSize = tableSize * 2;
+
+        hashTable = new HashNode*[tableSize];
+
+        for (int i = 0; i < tableSize; i++)
+            hashTable[i] = NULL;
+
+        // Move existing nodes into the new table
+        for (int i = 0; i < oldSize; i++)
+        {
+            HashNode* current = oldTable[i];
+
+            while (current != NULL)
+            {
+                HashNode* nextNode = current->next;
+
+                int index = hashFunction(current->bookingID);
+
+                current->next = hashTable[index];
+                hashTable[index] = current;
+
+                current = nextNode;
+            }
+        }
+
+        delete[] oldTable;
+    }
+
 public:
 
     // Constructor
@@ -346,10 +388,13 @@ public:
         head = NULL;
         nextBookingID = 1001;
 
-        for (int i = 0; i < TABLE_SIZE; i++)
-        {
+        tableSize = 100;
+        bookingCount = 0;
+
+        hashTable = new HashNode*[tableSize];
+
+        for (int i = 0; i < tableSize; i++)
             hashTable[i] = NULL;
-        }
     }
 
     // Destructor
@@ -366,7 +411,7 @@ public:
         }
 
         // Delete Hash Table nodes
-        for (int i = 0; i < TABLE_SIZE; i++)
+        for (int i = 0; i < tableSize; i++)
         {
             HashNode* currentHash = hashTable[i];
 
@@ -377,6 +422,9 @@ public:
                 delete temp;
             }
         }
+
+        // Delete dynamic Hash Table array
+        delete[] hashTable;
     }
 
     // Add a new booking
