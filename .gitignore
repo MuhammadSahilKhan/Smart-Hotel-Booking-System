@@ -1,0 +1,17 @@
+
+# Compiled program files
+*.exe
+*.out
+*.o
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+
+# Generated data files
+data/*.txt
+data/*.csv
