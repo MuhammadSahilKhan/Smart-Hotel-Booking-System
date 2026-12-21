@@ -23,6 +23,14 @@ struct Booking
     Booking* next;
 };
 
+// Structure for Hash Table nodes
+struct HashNode
+{
+    int bookingID;
+    Booking* booking;
+    HashNode* next;
+};
+
 struct WaitingCustomer
 {
     string customerName;
@@ -287,6 +295,49 @@ private:
     Booking* head;
     int nextBookingID;
 
+    static const int TABLE_SIZE = 100;
+    HashNode* hashTable[TABLE_SIZE];
+
+    // Hash function to calculate index
+    int hashFunction(int id)
+    {
+        return id % TABLE_SIZE;
+    }
+
+    // Insert booking into Hash Table
+    void insertHash(Booking* booking)
+    {
+        int index = hashFunction(booking->bookingID);
+
+        HashNode* newNode = new HashNode;
+
+        newNode->bookingID = booking->bookingID;
+        newNode->booking = booking;
+
+        newNode->next = hashTable[index];
+        hashTable[index] = newNode;
+    }
+
+    // Search booking in Hash Table
+    Booking* searchHash(int id)
+    {
+        int index = hashFunction(id);
+
+        HashNode* current = hashTable[index];
+
+        while (current != NULL)
+        {
+            if (current->bookingID == id)
+            {
+                return current->booking;
+            }
+
+            current = current->next;
+        }
+
+        return NULL;
+    }
+
 public:
 
     // Constructor
@@ -294,11 +345,17 @@ public:
     {
         head = NULL;
         nextBookingID = 1001;
+
+        for (int i = 0; i < TABLE_SIZE; i++)
+        {
+            hashTable[i] = NULL;
+        }
     }
 
     // Destructor
     ~BookingManagement()
     {
+        // Delete Booking Linked List
         Booking* current = head;
 
         while (current != NULL)
@@ -306,6 +363,19 @@ public:
             Booking* temp = current;
             current = current->next;
             delete temp;
+        }
+
+        // Delete Hash Table nodes
+        for (int i = 0; i < TABLE_SIZE; i++)
+        {
+            HashNode* currentHash = hashTable[i];
+
+            while (currentHash != NULL)
+            {
+                HashNode* temp = currentHash;
+                currentHash = currentHash->next;
+                delete temp;
+            }
         }
     }
 
@@ -340,6 +410,7 @@ public:
         cout << "\nBooking successful!";
         cout << "\nYour Booking ID is: " << nextBookingID;
 
+        insertHash(newBooking);
         nextBookingID++;
     }
 
@@ -373,32 +444,28 @@ public:
         }
     }
 
-    // Search booking using Booking ID
+    // Search booking using Hash Table
     void searchBooking(int id)
     {
-        Booking* current = head;
+        Booking* found = searchHash(id);
 
-        while (current != NULL)
+        if (found != NULL)
         {
-            if (current->bookingID == id)
-            {
-                cout << "\nBooking Found!";
-                cout << "\nBooking ID: " << current->bookingID;
-                cout << "\nCustomer Name: " << current->customerName;
-                cout << "\nPhone: " << current->phone;
-                cout << "\nRoom Number: " << current->roomNumber;
-                if (current->active)
-                    cout << "\nStatus: Active";
-                else
-                    cout << "\nStatus: Cancelled";
+            cout << "\nBooking Found!";
+            cout << "\nBooking ID: " << found->bookingID;
+            cout << "\nCustomer Name: " << found->customerName;
+            cout << "\nPhone: " << found->phone;
+            cout << "\nRoom Number: " << found->roomNumber;
 
-                return;
-            }
-
-            current = current->next;
+            if (found->active)
+                cout << "\nStatus: Active";
+            else
+                cout << "\nStatus: Cancelled";
         }
-
-        cout << "\nBooking not found!";
+        else
+        {
+            cout << "\nBooking not found!";
+        }
     }
 
     // Display booking history of a customer
