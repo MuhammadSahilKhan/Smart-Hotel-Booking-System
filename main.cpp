@@ -22,6 +22,14 @@ struct Booking
     Booking* next;
 };
 
+struct WaitingCustomer
+{
+    string customerName;
+    string phone;
+    int roomNumber;
+    WaitingCustomer* next;
+};
+
 // Class to manage hotel rooms using Dynamic Array
 class RoomManagement
 {
@@ -295,6 +303,33 @@ public:
         cout << "\nBooking not found!";
     }
 
+    // Display booking history of a customer
+    void displayCustomerHistory(string name)
+    {
+        Booking* current = head;
+        bool found = false;
+
+        while (current != NULL)
+        {
+            if (current->customerName == name)
+            {
+                cout << "\nBooking ID: " << current->bookingID;
+                cout << "\nCustomer Name: " << current->customerName;
+                cout << "\nPhone: " << current->phone;
+                cout << "\nRoom Number: " << current->roomNumber;
+                cout << "\n--------------------------";
+
+                found = true;
+            }
+
+            current = current->next;
+        }
+
+        if (found == false)
+        {
+            cout << "\nNo booking history found for this customer!";
+        }
+    }
     // Cancel booking using Booking ID
     int cancelBooking(int id)
     {
@@ -331,6 +366,106 @@ public:
     }
 };
 
+class WaitingList
+{
+private:
+    WaitingCustomer* front;
+    WaitingCustomer* rear;
+
+public:
+    WaitingList()
+    {
+        front = NULL;
+        rear = NULL;
+    }
+
+    // Destructor
+    ~WaitingList()
+    {
+        while (front != NULL)
+        {
+            WaitingCustomer* temp = front;
+            front = front->next;
+            delete temp;
+        }
+
+        rear = NULL;
+    }
+
+    // Add customer to waiting list
+    void enqueue(string name, string phone, int roomNumber)
+    {
+        WaitingCustomer* newCustomer = new WaitingCustomer;
+
+        newCustomer->customerName = name;
+        newCustomer->phone = phone;
+        newCustomer->roomNumber = roomNumber;
+        newCustomer->next = NULL;
+
+        if (front == NULL)
+        {
+            front = newCustomer;
+            rear = newCustomer;
+        }
+        else
+        {
+            rear->next = newCustomer;
+            rear = newCustomer;
+        }
+
+        cout << "\nCustomer added to waiting list!";
+    }
+
+    // Remove first customer from waiting list
+    WaitingCustomer* dequeue()
+    {
+        if (front == NULL)
+        {
+            return NULL;
+        }
+
+        WaitingCustomer* temp = front;
+
+        front = front->next;
+
+        if (front == NULL)
+        {
+            rear = NULL;
+        }
+
+        return temp;
+    }
+
+    // Get the first customer in the waiting list
+    WaitingCustomer* getFront()
+    {
+        return front;
+    }
+
+    // Display all customers in waiting list
+    void displayWaitingList()
+    {
+        if (front == NULL)
+        {
+            cout << "\nWaiting list is empty!";
+            return;
+        }
+
+        WaitingCustomer* current = front;
+
+        cout << "\n========== WAITING LIST ==========\n";
+
+        while (current != NULL)
+        {
+            cout << "\nCustomer Name: " << current->customerName;
+            cout << "\nPhone: " << current->phone;
+            cout << "\nRequested Room: " << current->roomNumber;
+            cout << "\n--------------------------------";
+
+            current = current->next;
+        }
+    }
+};
 
 // Main Hotel System class
 class HotelSystem
@@ -338,6 +473,7 @@ class HotelSystem
 private:
     RoomManagement roomManagement;
     BookingManagement bookingManagement;
+    WaitingList waitingList;
 
 public:
 
@@ -366,9 +502,20 @@ public:
         }
 
         // Check room availability
+        // Check room availability
         if (room->occupied)
         {
+            char choice;
+
             cout << "\nRoom is already occupied!";
+            cout << "\nDo you want to join the waiting list? (y/n): ";
+            cin >> choice;
+
+            if (choice == 'y' || choice == 'Y')
+            {
+                waitingList.enqueue(name, phone, roomNumber);
+            }
+
             return;
         }
 
@@ -377,7 +524,7 @@ public:
         bookingManagement.addBooking(name, phone, roomNumber);
     }
 
-    // Cancel a hotel booking
+   // Cancel a hotel booking
     void cancelReservation()
     {
         int id;
@@ -396,8 +543,40 @@ public:
                 room->occupied = false;
 
                 cout << "\nRoom " << roomNumber << " is now available!";
+
+                // Check waiting list
+                WaitingCustomer* customer = waitingList.getFront();
+
+                if (customer != NULL && customer->roomNumber == roomNumber)
+                {
+                    customer = waitingList.dequeue();
+
+                    // Book the available room for waiting customer
+                    bookingManagement.addBooking(
+                        customer->customerName,
+                        customer->phone,
+                        roomNumber
+                    );
+
+                    room->occupied = true;
+
+                    cout << "\nRoom automatically assigned to waiting customer!";
+
+                    delete customer;
+                }
             }
         }
+    }
+
+    // Display customer booking history
+    void customerHistory()
+    {
+        string name;
+
+        cout << "\nEnter Customer Name: ";
+        cin >> name;
+
+        bookingManagement.displayCustomerHistory(name);
     }
 
     // Display main menu
@@ -414,6 +593,8 @@ public:
         cout << "\n5. Display All Bookings";
         cout << "\n6. Search Booking by ID";
         cout << "\n7. Cancel Booking";
+        cout << "\n8. Display Waiting List";
+        cout << "\n9. Customer Booking History";
         cout << "\n0. Exit";
 
         cout << "\n====================================";
@@ -466,7 +647,13 @@ public:
                 case 7:
                     cancelReservation();
                     break;
-                
+                case 8:
+                    waitingList.displayWaitingList();
+                    break;
+
+                case 9:
+                    customerHistory();
+                    break;
                 case 0:
                     cout << "\nThank you for using the system!";
                     break;
