@@ -564,6 +564,7 @@ private:
 
 public:
 
+    
     // Book a hotel room
     void bookRoom()
     {
@@ -573,11 +574,59 @@ public:
         cout << "\nEnter Customer Name: ";
         cin >> name;
 
+        // Validate customer name
+        if (name.length() < 3)
+        {
+            cout << "\nName must contain at least 3 characters!";
+            return;
+        }
+
+        for (int i = 0; i < name.length(); i++)
+        {
+            if (!((name[i] >= 'A' && name[i] <= 'Z') ||
+                (name[i] >= 'a' && name[i] <= 'z')))
+            {
+                cout << "\nName must contain letters only!";
+                return;
+            }
+        }
+
         cout << "Enter Phone Number: ";
         cin >> phone;
 
+        // Validate phone number
+        if (phone.length() != 11)
+        {
+            cout << "\nPhone number must contain 11 digits!";
+            return;
+        }
+
+        for (int i = 0; i < phone.length(); i++)
+        {
+            if (phone[i] < '0' || phone[i] > '9')
+            {
+                cout << "\nPhone number must contain digits only!";
+                return;
+            }
+        }
+
         cout << "Enter Room Number: ";
         cin >> roomNumber;
+
+        if (cin.fail())
+        {
+            cin.clear();
+            cin.ignore(1000, '\n');
+
+            cout << "\nRoom number must contain digits only!";
+            return;
+        }
+
+        if (roomNumber <= 0)
+        {
+            cout << "\nInvalid room number!";
+            return;
+        }
 
         // Get room information
         Room* room = roomManagement.getRoom(roomNumber);
@@ -588,7 +637,6 @@ public:
             return;
         }
 
-        // Check room availability
         // Check room availability
         if (room->occupied)
         {
