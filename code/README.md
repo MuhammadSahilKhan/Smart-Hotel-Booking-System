@@ -1,123 +1,85 @@
 # Smart Hotel Room Booking & Allocation System
 
-A C++ based Data Structures semester project that manages hotel rooms, customer bookings, reservations, and waiting lists using different data structures.
+A C++11 Data Structures project for managing hotel rooms, bookings, and waiting customers.
 
-## Project Overview
+## Main application
 
-The Smart Hotel Room Booking & Allocation System is designed to make hotel room management easier and more efficient. It allows users to manage rooms, book reservations, search bookings, cancel reservations, and automatically assign available rooms to customers on the waiting list.
+`main.cpp` contains the interactive hotel system:
+- Dynamic array for room records
+- Singly linked list for booking records
+- Separate-chaining hash table for booking-ID lookup
+- Linked queue for customers waiting for an occupied room
+- Room addition, display, update, deletion, booking, search, cancellation, and customer history
+- Automatic assignment to a waiting customer when their requested room becomes available
 
-The project also compares the performance of different data structures using 50,000 records.
-
-## Features
-
-- Add and manage hotel rooms.
-- Display all rooms and available rooms.
-- Book rooms for customers.
-- Search bookings using Booking ID.
-- Cancel reservations.
-- Maintain a waiting list when rooms are occupied.
-- Automatically assign available rooms to waiting customers.
-- Display customer booking history.
-- Update room details.
-- Delete hotel rooms.
-- Validate customer information and booking inputs.
-- Compare data structure performance.
-
-## Data Structures Used
-
-| Data Structure | Purpose |
-|---|---|
-| Dynamic Array | Store and manage hotel rooms |
-| Singly Linked List | Store booking records |
-| Hash Table (Separate Chaining) | Search bookings using Booking ID |
-| Queue (Linked List) | Manage customers waiting for rooms |
-
-## Technologies Used
-
-- Programming Language: C++
-- Compiler: MinGW GCC
-- IDE: Visual Studio Code
-- Version Control: Git and GitHub
-
-## Project Structure
-
-```text
-Smart-Hotel-Booking-System/
-│
-├── main.cpp
-├── benchmark.cpp
-├── .gitignore
-└── README.md
-```
-
-## How to Run the Project
-
-### 1. Clone the Repository
+Compile and run:
 
 ```bash
-git clone https://github.com/MuhammadSahilKhan/Smart-Hotel-Booking-System.git
+g++ -std=c++11 -O2 main.cpp -o hotel
+./hotel
 ```
 
-### 2. Open the Project Folder
+On Windows MinGW:
 
 ```bash
-cd Smart-Hotel-Booking-System
+g++ -std=c++11 -O2 main.cpp -o hotel.exe
+hotel.exe
 ```
 
-### 3. Compile the Main Program
+## Benchmark program
+
+`benchmark.cpp` compares three implementations of the same booking-ID storage/search problem:
+1. Dynamic array
+2. Singly linked list
+3. Hash table using separate chaining
+
+It tests 10,000, 25,000, 50,000, and 100,000 records. For each structure and dataset size it measures insertion, 1,000 searches distributed across existing booking IDs, and a 10,000-operation mixed workload (search, insert, search, delete). All structures receive the same generated IDs and operation pattern.
+
+Compile and run:
 
 ```bash
-g++ -std=c++11 main.cpp -o hotel.exe
+g++ -std=c++11 -O2 benchmark.cpp -o benchmark
+./benchmark
 ```
 
-### 4. Run the Program
+On Windows MinGW:
 
 ```bash
-./hotel.exe
+g++ -std=c++11 -O2 benchmark.cpp -o benchmark.exe
+benchmark.exe
 ```
 
-## Performance Benchmarking
+The program creates `benchmark_results.csv` in its current working directory.
 
-The project includes a separate `benchmark.cpp` program to compare the performance of three data structures:
+## Generate performance graphs
 
-- Dynamic Array
-- Singly Linked List
-- Hash Table
-
-The benchmark uses 50,000 records and measures insertion and search execution time.
-
-### Run Benchmark
+Install Matplotlib if required:
 
 ```bash
-g++ -std=c++11 benchmark.cpp -o benchmark.exe
+python -m pip install matplotlib
 ```
+
+Then, from the same folder as the CSV:
 
 ```bash
-./benchmark.exe
+python plot_results.py
 ```
 
-**Note:** The benchmark uses a simplified Hash Table implementation for comparison. It is separate from the main program's Hash Table implementation, which uses Separate Chaining.
+This creates four PNG graphs: insertion time, search time, mixed-operation time, and estimated data-structure memory.
 
-## Git and Version Control
+## Complexity analysis
 
-Git and GitHub are used to manage the project development.
+| Operation | Dynamic Array | Singly Linked List | Separate-Chaining Hash Table |
+|---|---:|---:|---:|
+| Append/insert | Amortized O(1) | O(1) with tail pointer | Average O(1), worst O(n) |
+| Search by booking ID | O(n) | O(n) | Average O(1), worst O(n) |
+| Delete by booking ID | O(n) | O(n) | Average O(1), worst O(n) |
+| Storage | O(n) | O(n) plus node pointers | O(n + b), where b is bucket count |
 
-The project uses:
-- Main branch for the stable version.
-- Develop branch for integration.
-- Feature branches for individual features.
+## Benchmark interpretation and limitations
 
-## Project Purpose
-
-This project demonstrates the practical implementation and comparison of fundamental data structures through a real-world hotel booking management system.
-
-## Author
-
-**Muhammad Sahil Khan**
-
-BS Artificial Intelligence Student  
-Institute of Space Technology (IST), Islamabad
-
-## License
-
-This project is developed for academic and educational purposes.
+- The generated records are synthetic, not real customer data.
+- All three structures use the same compact booking record fields and the same workload.
+- Memory output estimates storage occupied by the data structure's record arrays/nodes and hash bucket array. It is not total process RAM and excludes allocator bookkeeping and runtime overhead.
+- Timings depend on the computer, compiler, compiler options, and system load. Run more than once and report the actual output from the machine used for the project.
+- The benchmark is separate from the interactive hotel application. The main application demonstrates live hotel operations; the benchmark demonstrates automated performance testing and CSV export.

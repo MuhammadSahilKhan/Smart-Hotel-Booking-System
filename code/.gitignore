@@ -1,18 +1,8 @@
-
-# Compiled program files
 *.exe
 *.out
 *.o
-
-# IDE files
+*.obj
 .vscode/
 .idea/
-
-# Temporary files
 *.tmp
 *.log
-
-# Generated data files
-data/*.txt
-data/*.csv
-tempCodeRunnerFile.cpp
